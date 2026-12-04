@@ -1,3 +1,4 @@
+
 const {
   SlashCommandBuilder,
   ContainerBuilder,
@@ -13,12 +14,13 @@ const {
 const crypto = require("crypto");
 
 const channelId = "1556685797703553144";
+const allowedRole = "1556797424977182821";
 
 module.exports = {
-  roles: ["1556797424977182821"],
+  roles: [allowedRole],
 
   data: new SlashCommandBuilder()
-    .setName("ssu-vote")
+    .setName("session-vote")
     .setDescription("Host a session vote."),
 
   generateSessionId() {
@@ -26,6 +28,15 @@ module.exports = {
   },
 
   async execute(interaction, client) {
+
+    // Permission check
+    if (!interaction.member.roles.cache.has(allowedRole)) {
+      return interaction.reply({
+        content: "You do not have permission to use this command.",
+        flags: MessageFlags.Ephemeral,
+      });
+    }
+
     await interaction.deferReply({
       flags: MessageFlags.Ephemeral,
     });
@@ -38,13 +49,14 @@ module.exports = {
         .addMediaGalleryComponents(
           new MediaGalleryBuilder().addItems(
             item =>
-              item
-                .setURL(
-                  "https://cdn.discordapp.com/attachments/1558959335034458293/1565533888103710860/8887C557-6D47-4F63-A7BF-EEEBCB9D6D65.png?ex=6afc52cd&is=6afb014d&hm=3b1aeccd1286fde6c06733d9f47cef8fb22b142806894851290494b4cdf29230";
-                )
+              item.setURL(
+                "https://cdn.discordapp.com/attachments/1558959335034458293/1565533888103710860/8887C557-6D47-4F63-A7BF-EEEBCB9D6D65.png?ex=6afc52cd&is=6afb014d&hm=3b1aeccd1286fde6c06733d9f47cef8fb22b142806894851290494b4cdf29230"
+              )
           )
         )
-        .addSeparatorComponents(new SeparatorBuilder())
+        .addSeparatorComponents(
+          new SeparatorBuilder()
+        )
         .addTextDisplayComponents(
           new TextDisplayBuilder().setContent(
             [
@@ -54,7 +66,9 @@ module.exports = {
             ].join("\n")
           )
         )
-        .addSeparatorComponents(new SeparatorBuilder())
+        .addSeparatorComponents(
+          new SeparatorBuilder()
+        )
         .addActionRowComponents(
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
@@ -109,6 +123,7 @@ module.exports = {
       await interaction.editReply({
         content: "Successfully sent a session vote.",
       });
+
     } catch (error) {
       console.error("Error executing /ssu-vote:", error);
 
