@@ -12,15 +12,25 @@ const {
 } = require("discord.js");
 
 const channelId = "1556685797703553144";
+const allowedRole = "1556797424977182821";
 
 module.exports = {
-  roles: ["1556797424977182821"],
+  roles: [allowedRole],
 
   data: new SlashCommandBuilder()
     .setName("session-boost")
     .setDescription("Sends a boost ping."),
 
   async execute(interaction, client) {
+
+    // Permission check
+    if (!interaction.member.roles.cache.has(allowedRole)) {
+      return interaction.reply({
+        content: "You do not have permission to use this command.",
+        flags: MessageFlags.Ephemeral,
+      });
+    }
+
     await interaction.deferReply({
       flags: MessageFlags.Ephemeral,
     });
@@ -61,9 +71,9 @@ module.exports = {
         );
 
       const roleIds = [
-  "1556729983546957875",
-  "1556428127553724506"
-];
+        "1556729983546957875",
+        "1556428127553724506"
+      ];
 
       const channel = await client.channels.fetch(channelId);
 
@@ -72,26 +82,27 @@ module.exports = {
       }
 
       await channel.send({
-  components: [
-    new ContainerBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(
-          roleIds.map(id => `<@&${id}>`).join(" ")
-        )
-      ),
-    container,
-  ],
-  flags: MessageFlags.IsComponentsV2,
-  allowedMentions: {
-    roles: roleIds,
-  },
-});
+        components: [
+          new ContainerBuilder()
+            .addTextDisplayComponents(
+              new TextDisplayBuilder().setContent(
+                roleIds.map(id => `<@&${id}>`).join(" ")
+              )
+            ),
+          container,
+        ],
+        flags: MessageFlags.IsComponentsV2,
+        allowedMentions: {
+          roles: roleIds,
+        },
+      });
 
       await interaction.editReply({
-        content: "Sucessfully sent a session boost!",
+        content: "Successfully sent a session boost!",
       });
+
     } catch (error) {
-      console.error("Error executing /ssu-boost:", error);
+      console.error("Error executing /session-boost:", error);
 
       await interaction.editReply({
         content: "There was an error sending the session boost. Check the bot console.",
