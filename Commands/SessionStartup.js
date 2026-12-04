@@ -1,3 +1,4 @@
+
 const {
   SlashCommandBuilder,
   ContainerBuilder,
@@ -12,19 +13,29 @@ const {
 } = require("discord.js");
 
 const channelId = "1556685797703553144";
+const allowedRole = "1556797424977182821";
 
 module.exports = {
-  roles: ["1556797424977182821"],
+  roles: [allowedRole],
 
   data: new SlashCommandBuilder()
     .setName("session-start")
     .setDescription("Host a session start up."),
 
   async execute(interaction, client) {
+
+    // Permission check
+    if (!interaction.member.roles.cache.has(allowedRole)) {
+      return interaction.reply({
+        content: "You do not have permission to use this command.",
+        flags: MessageFlags.Ephemeral,
+      });
+    }
+
     await interaction.deferReply({
       flags: MessageFlags.Ephemeral,
     });
-    
+
     try {
       const serverName = "Orlando State Roleplay";
       const serverOwner = "Ykaldjane2319";
@@ -144,6 +155,7 @@ module.exports = {
       await interaction.editReply({
         content: "Successfully hosted a session start-up!",
       });
+
     } catch (error) {
       console.error("Error executing /session-start:", error);
 
